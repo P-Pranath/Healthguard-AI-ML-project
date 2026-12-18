@@ -153,7 +153,7 @@ app = FastAPI()
 
 @app.get("/")
 def read_root():
-    return {"message": "Welcome to the Jaundice Prediction API!"}
+    return {"message": "Experimental HSV colour analysis API"}
 
 
 # Configure logging
@@ -168,22 +168,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Jaundice detection parameters
+# Fixed HSV ranges for the colour experiment
 SKIN_LOWER_HSV = np.array([15, 40, 120], np.uint8)
 SKIN_UPPER_HSV = np.array([25, 150, 255], np.uint8)
-SCLERA_LOWER_HSV = np.array([0, 0, 200], np.uint8)  # Normal sclera (white)
-SCLERA_UPPER_HSV = np.array([30, 50, 255], np.uint8)  # Jaundiced sclera (yellowish)
+SCLERA_LOWER_HSV = np.array([0, 0, 200], np.uint8)
+SCLERA_UPPER_HSV = np.array([30, 50, 255], np.uint8)
 
 def analyze_jaundice(image: np.ndarray):
-    """Analyze image for jaundice indicators"""
+    """Compute a weighted hue score using two colour masks."""
     # Convert to HSV color space
     hsv = cv2.cvtColor(image, cv2.COLOR_RGB2HSV)
     
-    # Detect skin regions
+    # Apply the skin colour range
     skin_mask = cv2.inRange(hsv, SKIN_LOWER_HSV, SKIN_UPPER_HSV)
     skin_pixels = hsv[skin_mask > 0]
     
-    # Detect sclera regions
+    # Apply the sclera colour range
     sclera_mask = cv2.inRange(hsv, SCLERA_LOWER_HSV, SCLERA_UPPER_HSV)
     sclera_pixels = hsv[sclera_mask > 0]
     
@@ -194,6 +194,7 @@ def analyze_jaundice(image: np.ndarray):
     return {
         'skin_yellow': float(skin_yellow),
         'sclera_yellow': float(sclera_yellow),
+        # Legacy API key for an uncalibrated colour score.
         'jaundice_probability': min(100, max(0, (skin_yellow * 0.6 + sclera_yellow * 0.4) / 2.5))
     }
 
@@ -211,11 +212,11 @@ async def analyze_jaundice_endpoint(file: UploadFile = File(...)):
         # Resize for processing
         image_np = cv2.resize(image_np, (500, 500))
         
-        # Analyze for jaundice indicators
+        # Compute colour measurements
         results = analyze_jaundice(image_np)
         
         # Medical disclaimer
-        results['disclaimer'] = "This is not a medical diagnosis. Consult a healthcare professional."
+        results['disclaimer'] = "This experimental colour score cannot estimate the probability of jaundice."
         
         return results
         
