@@ -1,0 +1,10 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local uploads, SQLite databases and transaction files
+uploads/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

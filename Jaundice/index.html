@@ -3,32 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaundice Detection</title>
+    <title>HSV Colour Experiment</title>
     <style>
         body { font-family: Arial, sans-serif; padding: 2rem; max-width: 800px; margin: 0 auto; }
         .container { background: #f5f5f5; padding: 2rem; border-radius: 10px; }
         input[type="file"] { margin: 1rem 0; display: block; }
         button { background: #28a745; color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 5px; cursor: pointer; }
         .result { margin-top: 2rem; padding: 1rem; background: white; border-radius: 5px; }
-        .meter { height: 20px; background: #ddd; border-radius: 10px; overflow: hidden; }
-        .progress { height: 100%; background: #ffd700; transition: width 0.3s; }
         .disclaimer { color: #dc3545; margin-top: 1rem; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Jaundice Detection Analysis</h1>
+        <h1>HSV Colour Experiment</h1>
+        <p>This demo measures colours across the entire image. It cannot diagnose jaundice.</p>
         <input type="file" id="imageInput" accept="image/*">
-        <button onclick="analyzeImage()">Analyze for Jaundice</button>
+        <button onclick="analyzeImage()">Analyse colours</button>
         
         <div id="result" class="result" style="display: none;">
-            <h3>Analysis Results:</h3>
-            <div class="meter">
-                <div class="progress" id="probabilityBar"></div>
-            </div>
-            <p>Jaundice Probability: <span id="probabilityValue">0</span>%</p>
-            <p>Skin Yellow Index: <span id="skinValue">0</span></p>
-            <p>Sclera Yellow Index: <span id="scleraValue">0</span></p>
+            <h3>Colour measurements</h3>
+            <p>Weighted colour score: <span id="scoreValue">0</span></p>
+            <p>Mean hue (skin mask): <span id="skinValue">0</span></p>
+            <p>Mean hue (sclera mask): <span id="scleraValue">0</span></p>
             <div class="disclaimer" id="disclaimer"></div>
         </div>
     </div>
@@ -49,7 +45,7 @@
 
             try {
                 btn.disabled = true;
-                btn.textContent = 'Analyzing...';
+                btn.textContent = 'Analysing...';
                 
                 const response = await fetch('http://localhost:8000/analyze/jaundice/', {
                     method: 'POST',
@@ -64,17 +60,16 @@
                 
                 // Update UI
                 resultDiv.style.display = 'block';
-                document.getElementById('probabilityValue').textContent = data.jaundice_probability.toFixed(1);
+                document.getElementById('scoreValue').textContent = data.jaundice_probability.toFixed(1);
                 document.getElementById('skinValue').textContent = data.skin_yellow.toFixed(1);
                 document.getElementById('scleraValue').textContent = data.sclera_yellow.toFixed(1);
-                document.getElementById('probabilityBar').style.width = data.jaundice_probability + '%';
                 document.getElementById('disclaimer').textContent = data.disclaimer;
 
             } catch (error) {
                 alert(error.message);
             } finally {
                 btn.disabled = false;
-                btn.textContent = 'Analyze for Jaundice';
+                btn.textContent = 'Analyse colours';
             }
         }
     </script>
